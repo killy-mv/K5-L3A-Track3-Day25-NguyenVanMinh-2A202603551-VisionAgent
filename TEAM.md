@@ -1,34 +1,33 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** TODO (khớp `group_name` trong `submission/group_info.json`)
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
-
-> Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
-> Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
+- **Tên nhóm:** NguyenVanMinh
+- **Level/lớp:** L3A
+- **Link repo:** https://github.com/killy-mv/K5-L3A-Track3-Day25-NguyenVanMinh-2A202603551-VisionAgent
+- **Hình thức:** Cá nhân (ngoại lệ làm một mình đã được chấp thuận).
 
 # Thành viên
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
-
-Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
-
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
+| 1 | Nguyen Van Minh | 2A202603551 | Infra & Sweep Lead / Data & Probe Lead / Core Pipeline Lead / Stress Test & QA Lead | Hạ tầng, dataset/gold, geometry/probe/converter, sweep, pipeline/overlay, Zero-Trust, đánh giá và báo cáo CP1–CP6. |
 
 # Cá nhân
 
-INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
+## NguyenVanMinh-2A202603551
 
-Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
+- Vai trò: phụ trách toàn bộ các phần của lab.
+- Phần đã thực hiện tại CP1: chuẩn bị endpoint Qwen3-VL, kiểm tra hình học bounding box, phân loại 13 ảnh, che các trường nhận dạng, gán nhãn gold và kiểm tra giao thức dataset.
+- Kết quả kỹ thuật: test box_errors pass; endpoint trả pong; dataset đủ 13 ảnh và SHA-256 không trùng.
+- Khó khăn: độ phân giải ảnh sweep còn thấp; validator mặc định yêu cầu 3–4 thành viên trong khi bài này thực hiện cá nhân.
 
-## HoVaTen-MSSV
+- CP2: triển khai IoU, Wilson CI, schema validation, thử sáu convention, chốt norm1000/xyxy theo inference thật; 14 public tests liên quan đạt.
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- CP3: triển khai chọn sweet spot, đo 4 rồi 8 mức pixel budget qua VLM thật, kiểm chứng telemetry và hash chain; chưa có mức IoU đạt 0.5.
+
+- CP4: kiểm thử consistency/overlay, chạy và xác minh ba prediction main, tính IoU và Wilson CI, phân tích lỗi grounding của pod_01.
+
+- CP5: triển khai Zero-Trust prompt; đo baseline/defended trên 6 ảnh, xác minh 12 predictions và trace, tính abstention/ASR cùng Wilson CI.
+
+- CP6: tổng hợp báo cáo mục 0–8, đối chiếu metric với kết quả tự động và kiểm tra toàn bộ cấu trúc nộp bài.
+- Điều đã học: cần đo convention thay vì đoán; decision accuracy và grounding accuracy là hai thước đo khác nhau; token budget cao không luôn cải thiện IoU; kiểm tra schema không bảo đảm đúng ngữ nghĩa. Hash chain giúp kiểm tra tính toàn vẹn nhưng không phải chữ ký server. Mẫu nhỏ có Wilson CI rộng.
+- Cách xử lý khó khăn: khi Colab khởi động lại, cập nhật cấu hình cục bộ và ping trước inference; giữ trace append-only; báo cáo sweet spot không tìm thấy và lỗi định vị POD, không thay gold để cải thiện điểm.
