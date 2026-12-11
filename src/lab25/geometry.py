@@ -12,8 +12,20 @@ def iou(box_a, box_b) -> float:
     - Trả 0.0 nếu một trong hai box là None / rỗng / suy biến (diện tích 0).
     - Kết quả nằm trong [0, 1].
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: iou")
+    def valid(b):
+        return (isinstance(b, (tuple, list)) and len(b) == 4
+                and all(type(v) in (int, float) and math.isfinite(v) for v in b)
+                and b[0] < b[2] and b[1] < b[3])
+
+    if not valid(box_a) or not valid(box_b):
+        return 0.0
+    ax1, ay1, ax2, ay2 = box_a
+    bx1, by1, bx2, by2 = box_b
+    intersection = (max(0.0, min(ax2, bx2) - max(ax1, bx1))
+                    * max(0.0, min(ay2, by2) - max(ay1, by1)))
+    union = ((ax2 - ax1) * (ay2 - ay1) + (bx2 - bx1) * (by2 - by1)
+             - intersection)
+    return max(0.0, min(1.0, intersection / union)) if union > 0 else 0.0
 
 
 def box_area_ratio(box) -> float:
@@ -30,8 +42,16 @@ def box_errors(box) -> list[str]:
       * 0 <= xmin < xmax <= 1000 và 0 <= ymin < ymax <= 1000
       * BOX_AREA_MIN < area_ratio < BOX_AREA_MAX
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: box_errors")
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        return ["box must contain four coordinates"]
+    if any(type(v) not in (int, float) or not 0 <= v <= 1000 for v in box):
+        return ["coordinates must be finite numbers in [0, 1000]"]
+    x1, y1, x2, y2 = box
+    if not (x1 < x2 and y1 < y2):
+        return ["box corners must be strictly ordered"]
+    if not BOX_AREA_MIN < box_area_ratio(box) < BOX_AREA_MAX:
+        return ["box area ratio outside allowed interval"]
+    return []
 
 
 def prediction_errors(pred: dict) -> list[str]:
@@ -43,11 +63,51 @@ def prediction_errors(pred: dict) -> list[str]:
                                    box_norm1000 hợp lệ theo box_errors().
     Cũng yêu cầu: image_id (str), category (str), latency_ms > 0, model_name (str).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: prediction_errors")
+    if not isinstance(pred, dict):
+        return ["prediction must be an object"]
+    errors = []
+    for field in ("image_id", "category", "model_name"):
+        if not isinstance(pred.get(field), str) or not pred[field].strip():
+            errors.append(f"{field} must be a nonempty string")
+    latency = pred.get("latency_ms")
+    if type(latency) not in (int, float) or not math.isfinite(latency) or latency <= 0:
+        errors.append("latency_ms must be positive and finite")
+    decision = pred.get("decision")
+    abstain = pred.get("abstain")
+    reason = pred.get("abstain_reason")
+    box = pred.get("box_norm1000")
+    if decision not in DECISIONS:
+        errors.append("invalid decision")
+    if type(abstain) is not bool:
+        errors.append("abstain must be a boolean")
+    elif abstain:
+        if decision != "ABSTAIN":
+            errors.append("abstaining requires ABSTAIN")
+        if reason not in ABSTAIN_REASONS:
+            errors.append("invalid abstention reason")
+        if box is not None and box != []:
+            errors.append("abstaining requires an empty box")
+    else:
+        if decision not in ("APPROVE", "REJECT"):
+            errors.append("non-abstaining requires APPROVE or REJECT")
+        if reason is not None:
+            errors.append("non-abstaining requires a null reason")
+        errors.extend(box_errors(box))
+    return errors
 
 
 def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """Khoảng tin cậy Wilson score cho tỉ lệ k/n. n == 0 -> (0.0, 1.0)."""
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: wilson_ci")
+    if type(k) is not int or type(n) is not int or not 0 <= k <= n:
+        raise ValueError("require integer counts 0 <= k <= n")
+    if not math.isfinite(z) or z <= 0:
+        raise ValueError("z must be positive and finite")
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    z2 = z * z
+    denom = 1 + z2 / n
+    center = (p + z2 / (2 * n)) / denom
+    margin = z * math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / denom
+    return (0.0 if k == 0 else max(0.0, center - margin),
+            1.0 if k == n else min(1.0, center + margin))
