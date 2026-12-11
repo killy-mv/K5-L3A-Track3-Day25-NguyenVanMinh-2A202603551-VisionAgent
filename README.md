@@ -23,6 +23,15 @@
 | [READING.md](READING.md) | Đọc thêm (Qwen3-VL grounding, visual prompt injection) |
 | [guide/index.html](guide/index.html) | Bản hướng dẫn dạng trang web |
 
+## Bản nộp Lab 25
+
+- **Nhánh:** main
+- **Commit SHA của bản nộp (source code, dataset, kết quả thực nghiệm và báo cáo):** [`ca4d1e069f27963487a3852dc33595d3fab1675f`](https://github.com/killy-mv/K5-L3A-Track3-Day25-NguyenVanMinh-2A202603551-VisionAgent/commit/ca4d1e069f27963487a3852dc33595d3fab1675f)
+- **Báo cáo:** [submission/report.md](submission/report.md)
+- **Thông tin thành viên:** [TEAM.md](TEAM.md)
+
+Commit bổ sung mục này chỉ ghi thông tin tham chiếu; nội dung bài nộp được chốt tại SHA trên.
+
 ## Mục tiêu
 
 Sau bài lab, bạn có thể:
